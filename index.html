@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All-Out — Run Further. Climb Higher.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,500&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v2.4.0/maptiler-sdk.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- Dependencies -->
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.4.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<!-- Shared data (plain JS, no JSX) -->
+<script src="data.js"></script>
+
+<!-- Shared React components (JSX, sets window.AllOut) -->
+<script src="components.js" type="text/babel" data-presets="react"></script>
+
+<!-- Page script -->
+<script type="text/babel" data-presets="react">
+
+function HomePage() {
+  const { useState, useEffect, useRef } = React;
+  const { Nav, Footer, RaceCard, MapView, useReveal, Icons } = window.AllOut;
+
+  const bgRef = useRef(null);
+  useReveal();
+
+  /* Hero background slow zoom-in */
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (bgRef.current) bgRef.current.classList.add('loaded');
+    }, 60);
+    return () => clearTimeout(t);
+  }, []);
+
+  /* Animated stat counters */
+  useEffect(() => {
+    const stats = [
+      { id: 'stat-races',     target: 140, suffix: '+',  decimals: 0 },
+      { id: 'stat-athletes',  target: 38,  suffix: 'K',  decimals: 0 },
+      { id: 'stat-countries', target: 62,  suffix: '',   decimals: 0 },
+      { id: 'stat-rating',    target: 4.9, suffix: '★',  decimals: 1 },
+    ];
+    const obs = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      obs.disconnect();
+      stats.forEach(({ id, target, suffix, decimals }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const dur = 1500, start = performance.now();
+        const tick = now => {
+          const p = Math.min((now - start) / dur, 1);
+          const v = (1 - Math.pow(1 - p, 3)) * target;
+          el.textContent = (decimals ? v.toFixed(decimals) : Math.round(v)) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.5 });
+    const statsEl = document.querySelector('.hero-stats');
+    if (statsEl) obs.observe(statsEl);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div className="page-enter">
+      <Nav transparent={false} activePage="Home" />
+
+      {/* ── HERO ── */}
+      <section className="hero">
+        <div className="hero-bg" ref={bgRef}/>
+        <div className="hero-grain" aria-hidden="true"/>
+
+        <div className="hero-content">
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot"/>
+            Season 2025 — Now Open
+          </div>
+          <h1 className="hero-h1">Run<br/><em>Further.</em><br/>Climb Higher.</h1>
+          <p className="hero-sub">
+            Discover epic trail races, mountain events, and a community built for those who never hold back.
+          </p>
+          <div className="hero-actions">
+            <a href="races.html" className="btn-primary">
+              Explore Races {Icons.arrow}
+            </a>
+            <a href="events.html" className="btn-ghost">Browse Events</a>
+          </div>
+        </div>
+
+        {/* Stats strip */}
+        <div className="hero-stats">
+          <div className="hero-stats-inner">
+            <div className="stat-item">
+              <div className="stat-num" id="stat-races">140+</div>
+              <div className="stat-lbl">Races / year</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-num" id="stat-athletes">38K</div>
+              <div className="stat-lbl">Athletes</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-num" id="stat-countries">62</div>
+              <div className="stat-lbl">Countries</div>
+            </div>
+            <div className="stat-item">
+              <div className="stat-num" id="stat-rating">4.9★</div>
+              <div className="stat-lbl">Avg. rating</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── MAP PREVIEW ── */}
+      <div className="home-map-section">
+        <div className="home-map-inner">
+          <div className="reveal">
+            <div className="section-label">Live Trails</div>
+            <h2 className="section-h2">Races Near You</h2>
+            <p className="section-sub">
+              Explore race locations worldwide. Click a marker to see details and register.
+            </p>
+          </div>
+          <div className="map-frame reveal" style={{marginTop:36}}>
+            <MapView
+              markers={RACES}
+              center={[8, 45]}
+              zoom={3.5}
+              height="500px"
+            />
+          </div>
+          <div style={{marginTop:20,textAlign:'right'}}>
+            <a href="map.html" className="view-all-btn">
+              Open full map {Icons.arrow}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* ── RACES PREVIEW ── */}
+      <div className="home-races-section">
+        <div className="home-races-inner">
+          <div className="page-header">
+            <div className="page-header-left reveal">
+              <div className="section-label">Upcoming Races</div>
+              <h2 className="section-h2">Find Your Next Race</h2>
+              <p className="section-sub">
+                From 5K sprints to 100-mile ultras — every distance, every terrain.
+              </p>
+            </div>
+            <a href="races.html" className="view-all-btn reveal">
+              All races {Icons.arrow}
+            </a>
+          </div>
+          <div className="cards-grid">
+            {RACES.slice(0, 3).map((r, i) => (
+              <RaceCard key={r.id} race={r} delay={i} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<HomePage />);
+</script>
+</body>
+</html>

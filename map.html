@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Map — All-Out</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,500&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v2.4.0/maptiler-sdk.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.4.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script src="data.js"></script>
+<script src="components.js" type="text/babel" data-presets="react"></script>
+
+<!-- Page script -->
+<script type="text/babel" data-presets="react">
+
+function MapPage() {
+  const { useState } = React;
+  const { Nav, MapView, Icons } = window.AllOut;
+
+  const [actFilter,  setActFilter]  = useState('All');
+  const [diffFilter, setDiffFilter] = useState('Any');
+
+  const visibleMarkers = MAP_MARKERS.filter(m => {
+    const actMatch  = actFilter  === 'All' || m.type === actFilter.toLowerCase();
+    const diffMatch = diffFilter === 'Any' || m.difficulty === diffFilter;
+    return actMatch && diffMatch;
+  });
+
+  return (
+    <div className="page-enter map-page-layout">
+      <Nav activePage="Map" />
+
+      <div className="map-page-body">
+        {/* ── SIDEBAR ── */}
+        <aside className="map-sidebar">
+          {/* Title */}
+          <div>
+            <div className="map-sidebar-title">Explore</div>
+            <div className="map-sidebar-sub">
+              {visibleMarkers.length} location{visibleMarkers.length !== 1 ? 's' : ''} shown
+            </div>
+          </div>
+
+          {/* Activity filter */}
+          <div>
+            <div className="sidebar-filter-label">Activity</div>
+            <div className="sidebar-chips">
+              {['All', 'Race', 'Trail'].map(f => (
+                <button
+                  key={f}
+                  className={`chip ${actFilter === f ? 'active' : ''}`}
+                  onClick={() => setActFilter(f)}
+                >{f}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* Difficulty filter */}
+          <div>
+            <div className="sidebar-filter-label">Difficulty</div>
+            <div className="sidebar-chips">
+              {['Any', 'Easy', 'Medium', 'Hard', 'Expert'].map(f => (
+                <button
+                  key={f}
+                  className={`chip ${diffFilter === f ? 'active' : ''}`}
+                  onClick={() => setDiffFilter(f)}
+                >{f}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* Featured trails */}
+          <div>
+            <div className="sidebar-filter-label">Featured Trails</div>
+            <div className="trail-list">
+              {TRAIL_LIST.map(t => (
+                <div className="trail-item" key={t.name}>
+                  <div className="trail-dot" style={{background: t.color}}/>
+                  <div className="trail-info">
+                    <div className="trail-item-name">{t.name}</div>
+                    <div className="trail-item-dist">{t.dist}</div>
+                  </div>
+                  <div className="trail-item-elev">{t.elev}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* CTA */}
+          <a href="races.html" className="btn-view-races" style={{marginTop:'auto'}}>
+            View all races {Icons.arrow}
+          </a>
+        </aside>
+
+        {/* ── MAP ── */}
+        <div className="map-full-area">
+          <MapView
+            markers={visibleMarkers}
+            center={[8, 46]}
+            zoom={3.2}
+            height="100%"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<MapPage />);
+</script>
+</body>
+</html>

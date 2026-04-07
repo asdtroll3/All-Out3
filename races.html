@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Races — All-Out</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- Dependencies -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script src="data.js"></script>
+<script src="components.js" type="text/babel" data-presets="react"></script>
+
+<!-- Page script -->
+<script type="text/babel" data-presets="react">
+
+const DIST_FILTERS  = ['Any', 'Under 10 km', 'Half Marathon', '25–50 km', 'Ultra (50 km+)'];
+const PRICE_FILTERS = ['Any', 'Free', 'Paid'];
+
+function RacesPage() {
+  const { useState } = React;
+  const { Nav, Footer, RaceCard, useReveal } = window.AllOut;
+
+  const [distFilter,  setDistFilter]  = useState('Any');
+  const [priceFilter, setPriceFilter] = useState('Any');
+  useReveal();
+
+  const displayed = RACES.filter(r => {
+    const distOk  = distFilter  === 'Any'  || r.distanceCategory === distFilter;
+    const priceOk = priceFilter === 'Any'
+      || (priceFilter === 'Free' && !r.paid)
+      || (priceFilter === 'Paid' &&  r.paid);
+    return distOk && priceOk;
+  });
+
+  return (
+    <div className="page-enter">
+      <Nav activePage="Races" />
+
+      <div className="page-wrap">
+        {/* Page header */}
+        <div className="page-header">
+          <div className="page-header-left">
+            <div className="section-label">All Races</div>
+            <h2 className="section-h2">Find Your<br/>Next Challenge</h2>
+            <p className="section-sub">
+              {RACES.length} races across 6 countries. Filter by distance and price.
+            </p>
+          </div>
+        </div>
+
+        {/* Filter bar */}
+        <div className="filter-bar">
+          <span className="filter-bar-label">Distance</span>
+          {DIST_FILTERS.map(f => (
+            <button key={f} className={`chip ${distFilter === f ? 'active' : ''}`} onClick={() => setDistFilter(f)}>{f}</button>
+          ))}
+          <span className="filter-bar-label" style={{marginLeft:10}}>Price</span>
+          {PRICE_FILTERS.map(f => (
+            <button key={f} className={`chip ${priceFilter === f ? 'active' : ''}`} onClick={() => setPriceFilter(f)}>{f}</button>
+          ))}
+        </div>
+
+        {/* Results count */}
+        <p style={{fontSize:13,color:'var(--mid)',marginBottom:24,marginTop:-12}}>
+          Showing <strong style={{color:'var(--ink)'}}>{displayed.length}</strong> race{displayed.length !== 1 ? 's' : ''}
+        </p>
+
+        {displayed.length === 0 ? (
+          <div style={{textAlign:'center',padding:'80px 0',color:'var(--mid)'}}>
+            <div style={{fontSize:44,marginBottom:14}}>🏔️</div>
+            <div style={{fontWeight:600,fontSize:16,marginBottom:6}}>No races match this filter.</div>
+            <div style={{fontSize:13}}>Try adjusting the distance or price selection above.</div>
+          </div>
+        ) : (
+          <div className="cards-grid">
+            {displayed.map((r, i) => <RaceCard key={r.id} race={r} delay={i % 3} />)}
+          </div>
+        )}
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<RacesPage />);
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Log In — All-Out</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- Dependencies -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script src="data.js"></script>
+<script src="components.js" type="text/babel" data-presets="react"></script>
+
+<!-- Page script -->
+<script type="text/babel" data-presets="react">
+
+function LoginPage() {
+  const { useState } = React;
+  const { Icons } = window.AllOut;
+
+  const [mode,     setMode]     = useState('login');
+  const [name,     setName]     = useState('');
+  const [email,    setEmail]    = useState('');
+  const [password, setPassword] = useState('');
+
+  const isLogin = mode === 'login';
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert(
+      `${isLogin ? 'Login' : 'Sign up'} submitted!\n\n` +
+      `Email: ${email}\n\n` +
+      `Connect this form to your authentication backend to proceed.`
+    );
+  };
+
+  return (
+    <div className="page-enter login-page">
+
+      {/* ── LEFT: Visual panel ── */}
+      <div className="login-visual">
+        <div className="login-visual-content">
+          <div className="login-visual-eyebrow">
+            <span style={{width:4,height:4,background:'var(--lime)',borderRadius:'50%',display:'inline-block'}}/>
+            38,000+ athletes worldwide
+          </div>
+          <div className="login-visual-quote">
+            Every Summit<br/>Starts <em>Here.</em>
+          </div>
+          <div className="login-visual-sub">
+            Join the community pushing their limits on trails and mountains worldwide.
+          </div>
+          <div className="login-visual-stats">
+            <div>
+              <div className="login-vstat-num">140+</div>
+              <div className="login-vstat-lbl">Races / year</div>
+            </div>
+            <div>
+              <div className="login-vstat-num">62</div>
+              <div className="login-vstat-lbl">Countries</div>
+            </div>
+            <div>
+              <div className="login-vstat-num">4.9★</div>
+              <div className="login-vstat-lbl">Avg. rating</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── RIGHT: Form panel ── */}
+      <div className="login-form-side">
+        <div className="login-card">
+
+          {/* Logo */}
+          <a href="index.html" className="login-logo-wrap">
+            <div className="login-logo">{Icons.logo}</div>
+            <span className="login-logo-name">All-Out</span>
+          </a>
+
+          {/* Heading */}
+          <h1 className="login-title">
+            {isLogin ? 'Welcome Back' : 'Create Account'}
+          </h1>
+          <p className="login-sub">
+            {isLogin
+              ? 'Sign in to your All-Out account to continue.'
+              : 'Start your All-Out journey today — it\'s free.'}
+          </p>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit}>
+            {!isLogin && (
+              <div className="form-group">
+                <label className="form-label" htmlFor="name">Full Name</label>
+                <input
+                  id="name"
+                  className="form-input"
+                  type="text"
+                  placeholder="Jane Doe"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  required
+                  autoComplete="name"
+                />
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">Email Address</label>
+              <input
+                id="email"
+                className="form-input"
+                type="email"
+                placeholder="jane@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="password">Password</label>
+              <input
+                id="password"
+                className="form-input"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                minLength={8}
+              />
+            </div>
+
+            {isLogin && (
+              <div className="form-row">
+                <label className="form-remember">
+                  <input type="checkbox" />
+                  Remember me
+                </label>
+                <button type="button" className="form-forgot">Forgot password?</button>
+              </div>
+            )}
+
+            <button type="submit" className="btn-submit">
+              {isLogin ? 'Sign in' : 'Create account'}
+            </button>
+          </form>
+
+          {/* OAuth divider */}
+          <div className="login-divider">or continue with</div>
+
+          <button className="btn-social" type="button">
+            {Icons.google}
+            Continue with Google
+          </button>
+
+          {/* Mode toggle */}
+          <p className="login-footer-note">
+            {isLogin ? (
+              <>Don't have an account?{' '}
+                <button className="login-footer-link" type="button" onClick={() => setMode('signup')}>
+                  Sign up free
+                </button>
+              </>
+            ) : (
+              <>Already have an account?{' '}
+                <button className="login-footer-link" type="button" onClick={() => setMode('login')}>
+                  Sign in
+                </button>
+              </>
+            )}
+          </p>
+
+          <a href="index.html" className="login-back-link">← Back to All-Out</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<LoginPage />);
+</script>
+</body>
+</html>
